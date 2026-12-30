@@ -54,18 +54,28 @@ li{margin:4px 0}
 </section>
 
 <script>
-const DECKS = {
- "Movies": "Sholay|Dilwale Dulhania Le Jayenge|Lagaan|3 Idiots|Dangal|Kuch Kuch Hota Hai|Mughal-e-Azam|Mother India|Deewaar|Andaz Apna Apna|Hera Pheri|Dil Chahta Hai|Zindagi Na Milegi Dobara|Jab We Met|Queen|Swades|Chak De India|Gully Boy|Kabhi Khushi Kabhie Gham|Om Shanti Om|PK|Bajrangi Bhaijaan|Don|Barfi|Munna Bhai MBBS|Golmaal|Jawan|Pathaan|Stree|Andhadhun",
- "Stars": "Amitabh Bachchan|Shah Rukh Khan|Salman Khan|Aamir Khan|Hrithik Roshan|Akshay Kumar|Ranbir Kapoor|Ranveer Singh|Deepika Padukone|Alia Bhatt|Priyanka Chopra|Kareena Kapoor|Katrina Kaif|Madhuri Dixit|Sridevi|Rekha|Kajol|Rajesh Khanna|Dharmendra|Govinda|Anil Kapoor|Ajay Devgn|Saif Ali Khan|Irrfan Khan|Nawazuddin Siddiqui|Vidya Balan|Aishwarya Rai|Boman Irani|Paresh Rawal|Johnny Lever",
- "Characters": "Gabbar Singh|Mogambo|Basanti|Munna Bhai|Circuit|Rancho|Chatur|Babu Rao|Poo|Geet|Simran|Raj Malhotra|Chulbul Pandey|Crime Master Gogo|Teja|Shakaal|Devdas|Anarkali|Bhuvan|Kabir Khan|Veeru|Jai|Silencer|Virus|Majnu Bhai|Uday Shetty",
- "My words": ""
+let DECKS = {
+ "Movies": "Sholay|Dilwale Dulhania Le Jayenge|Lagaan|3 Idiots|Dangal|Kuch Kuch Hota Hai|Mughal-e-Azam|Mother India|Deewaar|Andaz Apna Apna|Hera Pheri|Dil Chahta Hai|Zindagi Na Milegi Dobara|Jab We Met|Queen|Swades|Chak De India|Gully Boy|Kabhi Khushi Kabhie Gham|Om Shanti Om|PK|Bajrangi Bhaijaan|Don|Barfi|Munna Bhai MBBS|Golmaal|Jawan|Pathaan|Stree|Andhadhun|Kaho Naa Pyaar Hai|Hum Aapke Hain Koun|Maine Pyar Kiya|Karan Arjun|Baazigar|Darr|Dil Se|Devdas|Veer-Zaara|Main Hoon Na|Rang De Basanti|Taare Zameen Par|Ghajini|Wake Up Sid|Band Baaja Baaraat|Rockstar|Kahaani|Piku|Tamasha|Sultan|Tumbbad|Uri|Kabir Singh|Shershaah|Animal|12th Fail|Laapataa Ladies|Bhool Bhulaiyaa|Welcome|Dhamaal",
+ "Stars": "Amitabh Bachchan|Shah Rukh Khan|Salman Khan|Aamir Khan|Hrithik Roshan|Akshay Kumar|Ranbir Kapoor|Ranveer Singh|Deepika Padukone|Alia Bhatt|Priyanka Chopra|Kareena Kapoor|Katrina Kaif|Madhuri Dixit|Sridevi|Rekha|Kajol|Rajesh Khanna|Dharmendra|Govinda|Anil Kapoor|Ajay Devgn|Saif Ali Khan|Irrfan Khan|Nawazuddin Siddiqui|Vidya Balan|Aishwarya Rai|Boman Irani|Paresh Rawal|Johnny Lever|Sunny Deol|Bobby Deol|Sanjay Dutt|John Abraham|Shahid Kapoor|Varun Dhawan|Sidharth Malhotra|Kartik Aaryan|Ayushmann Khurrana|Rajkummar Rao|Pankaj Tripathi|Nana Patekar|Mithun Chakraborty|Rishi Kapoor|Shashi Kapoor|Dev Anand|Dilip Kumar|Raj Kapoor|Madhubala|Zeenat Aman|Juhi Chawla|Karisma Kapoor|Raveena Tandon|Preity Zinta|Rani Mukerji|Anushka Sharma|Kriti Sanon|Shraddha Kapoor|Kiara Advani|Taapsee Pannu",
+ "Characters": "Gabbar Singh|Mogambo|Basanti|Munna Bhai|Circuit|Rancho|Chatur|Babu Rao|Poo|Geet|Simran|Raj Malhotra|Chulbul Pandey|Crime Master Gogo|Teja|Shakaal|Devdas|Anarkali|Bhuvan|Kabir Khan|Veeru|Jai|Silencer|Virus|Majnu Bhai|Uday Shetty|Thakur|Kaalia|Sambha|Vijay Dinanath Chauhan|Prem|Anjali Sharma|Rahul Khanna|Naina|Aditi|Murad|Langda Tyagi|Kaleen Bhaiya|Pushpa|Baahubali|Kattappa|Krrish|Mr. India|Bulla|Raju|Shyam|Farhan Qureshi|Raju Rastogi|Suhana|Sunny Sharma|Rocky Randhawa",
+ "Songs": "Chaiyya Chaiyya|Kajra Re|Tum Hi Ho|Senorita|Badtameez Dil|Munni Badnaam Hui|Sheila Ki Jawani|London Thumakda|Kala Chashma|Gallan Goodiyaan|Mehndi Laga Ke Rakhna|Yeh Dosti|Ek Do Teen|Dhoom Machale|Jai Ho|Balam Pichkari|Nagada Sang Dhol|Kesariya|Desi Girl|Lungi Dance|Bole Chudiyan|Koi Mil Gaya|Dil To Pagal Hai|Choli Ke Peeche|Tip Tip Barsa Paani|Kala Doreya|Zingaat|Malhari|Ghungroo|Apna Time Aayega"
 };
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 let pool, log, end, tick, word, armed, busy, live = false, lock;
 
-for (const d in DECKS) $("deck").add(new Option(d));
+// Order: edits made on this device, then decks.json on the host, then the built-in decks
+const good = d => d && Object.values(d).length && Object.values(d).every(Array.isArray);
+$("start").disabled = true;
+(async () => {
+  let d = load("hu_decks", null);
+  if (!good(d)) try { d = await (await fetch("decks.json", { cache: "no-store" })).json() } catch {}
+  if (good(d)) DECKS = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.join("|")]));
+  DECKS["My words"] = "";
+  for (const n in DECKS) $("deck").add(new Option(n));
+  $("start").disabled = false;
+})();
 $("custom").value = load("custom", "");
 
 function showScores() {

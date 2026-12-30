@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filmy Heads Up cards</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px system-ui,sans-serif;background:#5b0f3d;color:#fff4d6;max-width:560px;margin:auto;padding:16px}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:6px;border:2px solid #ffb62e}
+input,select,textarea{width:100%;margin-top:8px}
+button{background:#ffb62e;color:#3a0826;font-weight:700;margin:8px 4px 0 0;cursor:pointer}
+li{margin:6px 0}li button{padding:2px 10px;margin:0 0 0 8px}
+</style></head><body>
+<h1>Heads Up cards</h1>
+<p>Changes are saved in this browser only. To update every phone, download decks.json and upload it next to index.html.</p>
+<select id="deck" aria-label="Deck"></select>
+<input id="newdeck" placeholder="New deck name"><button id="mk">Create deck</button>
+<textarea id="words" rows="4" placeholder="Add cards, one per line"></textarea><button id="add">Add to deck</button>
+<p id="msg" role="status"></p>
+<button id="down">Download decks.json</button><button id="reset">Discard my edits</button>
+<p><label>Import a decks.json file <input type="file" id="file" accept=".json"></label></p>
+<input id="q" placeholder="Search this deck"><p id="count"></p><ul id="list"></ul>
+<script>
+const $=id=>document.getElementById(id);
+let decks={},pending=null;
+const good=d=>d&&Object.values(d).length&&Object.values(d).every(Array.isArray);
+const say=t=>$("msg").textContent=t;
+function store(){try{localStorage.setItem("hu_decks",JSON.stringify(decks));say("Saved on this device.")}catch{say("Could not save. Download decks.json to keep your changes.")}}
+function fill(pick){$("deck").replaceChildren(...Object.keys(decks).map(n=>new Option(n)));if(pick)$("deck").value=pick;render()}
+function button(t,fn){const b=document.createElement("button");b.textContent=t;b.onclick=()=>fn(b);return b}
+function render(){
+  const list=decks[$("deck").value]||[],q=$("q").value.toLowerCase(),shown=list.filter(w=>w.toLowerCase().includes(q));
+  $("count").textContent=`${shown.length} of ${list.length} cards`;
+  $("list").replaceChildren(...shown.map(w=>{const li=document.createElement("li");
+    const remove=()=>{list.splice(list.indexOf(w),1);store();render()};
+    li.append(w,
+      button("Edit",()=>{$("words").value=w;remove();say("Change the text, then tap Add to deck.")}),
+      button("Delete",b=>{if(pending!==b){pending=b;b.textContent="Tap again";return}remove()}));
+    return li}));
+}
+$("mk").onclick=()=>{const n=$("newdeck").value.trim();if(!n||n==="My words"||Object.hasOwn(decks,n))return say("Enter a new, unused deck name.");decks[n]=[];$("newdeck").value="";store();fill(n)};
+$("add").onclick=()=>{
+  const list=decks[$("deck").value];if(!list)return say("Create a deck first.");
+  const have=new Set(list.map(w=>w.toLowerCase()));let n=0;
+  for(const w of $("words").value.split("\n").map(x=>x.trim().replaceAll("|","/")).filter(Boolean))if(!have.has(w.toLowerCase())){have.add(w.toLowerCase());list.unshift(w);n++}
+  $("words").value="";store();render();say(`Added ${n} cards. Duplicates are skipped.`);
+};
+$("deck").onchange=$("q").oninput=render;
+$("down").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(decks,null,1)],{type:"application/json"}));a.download="decks.json";a.click()};
+$("file").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!good(d))throw 0;decks=d;store();fill()}catch{say("That file is not a valid deck list.")}e.target.value=""};
+async function published(){try{const d=await(await fetch("decks.json",{cache:"no-store"})).json();if(good(d))return d}catch{}say("Could not load decks.json. Import it above.");return{}}
+$("reset").onclick=async()=>{if($("reset").textContent!=="Tap again to discard")return $("reset").textContent="Tap again to discard";$("reset").textContent="Discard my edits";try{localStorage.removeItem("hu_decks")}catch{}decks=await published();fill()};
+(async()=>{let d;try{d=JSON.parse(localStorage.getItem("hu_decks"))}catch{}decks=good(d)?d:await published();fill()})();
+</script>
+</body></html>
